@@ -1,0 +1,435 @@
+Aqui está o código totalmente otimizado, com melhorias de desempenho, redução de redundâncias e manutenção de todas as funcionalidades originais (incluindo falas do Boss nos cantos da tela):
+
+```html
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>MATRIX PYTHON TV | OTIMIZADO</title>
+    <style>
+        *{box-sizing:border-box;user-select:none;}
+        body{
+            margin:0;
+            min-height:100vh;
+            background:radial-gradient(circle at center,#001a00,#000);
+            color:#0fa;
+            font-family:'Courier New',monospace;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            position:relative;
+        }
+        #matrixCanvas{
+            position:fixed;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            z-index:0;
+            opacity:0.4;
+            pointer-events:none;
+        }
+        .game-container{
+            position:relative;
+            z-index:10;
+            background:rgba(0,0,0,0.8);
+            backdrop-filter:blur(3px);
+            border:2px solid #0f0;
+            border-radius:32px;
+            padding:20px 25px;
+            margin:20px;
+            max-width:850px;
+            width:100%;
+            box-shadow:0 0 20px #0f03;
+        }
+        h1{text-align:center;font-size:1.7rem;text-shadow:0 0 5px #0f0;margin:0 0 15px 0;letter-spacing:2px;}
+        button{
+            background:#000;
+            border:2px solid #0f0;
+            color:#0f0;
+            font-family:monospace;
+            font-weight:bold;
+            padding:8px 16px;
+            border-radius:40px;
+            cursor:pointer;
+            transition:0.15s;
+        }
+        button:hover{background:#0f0;color:#000;box-shadow:0 0 12px #0f0;transform:scale(1.02);}
+        .menu-buttons{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin:15px 0;}
+        #hud{background:#0a0f0a;border-radius:24px;padding:15px;border-left:5px solid #0f0;}
+        #status{font-size:1.3rem;font-weight:bold;color:#fc4;margin-bottom:12px;}
+        #question{background:#001000;padding:12px;border-radius:20px;margin:10px 0;text-align:center;border:1px solid #2aff6e;}
+        .answers-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px;}
+        .answers-grid button{flex:1 0 130px;}
+        .tv-terminal{
+            background:#030303;
+            border:6px double #3f7;
+            border-radius:30px;
+            padding:20px;
+            text-align:center;
+            transition:0.1s;
+        }
+        .boss-name{font-size:1.8rem;font-weight:bold;text-shadow:0 0 5px red;animation:floatBoss 1s infinite;}
+        .hp-bar{width:80%;background:#300;height:18px;margin:12px auto;border-radius:20px;overflow:hidden;}
+        .hp-fill{background:#f50;width:100%;height:100%;transition:width 0.2s;}
+        .boss-question{background:#0f1f0f;padding:12px;border-radius:20px;margin:15px 0;font-size:1rem;}
+        .boss-input{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+        .boss-input input{flex:2;background:#000;border:1px solid #0f0;color:#0f0;padding:8px 12px;border-radius:30px;font-family:monospace;}
+        .portal-effect{animation:portalSpin 2s infinite linear;display:inline-block;font-size:2rem;}
+        .hidden{display:none;}
+        .reset-btn{background:#220000;border-color:#f55;color:#f88;margin-top:15px;}
+        footer{text-align:center;font-size:0.7rem;opacity:0.6;margin-top:20px;}
+        @keyframes floatBoss{50%{transform:translateY(-6px);}}
+        @keyframes portalSpin{to{transform:rotate(360deg) scale(1.2);}}
+        @keyframes glitchFlash{0%{text-shadow:-1px 0 red;}50%{text-shadow:1px 0 blue;}}
+        .boss-bubble{
+            position:fixed;z-index:9999;background:#000;border-radius:20px;padding:8px 16px;
+            font-family:monospace;font-weight:bold;white-space:nowrap;animation:glitchFlash 0.2s infinite;
+            backdrop-filter:blur(4px);box-shadow:0 0 10px #0f0;
+        }
+    </style>
+</head>
+<body>
+<canvas id="matrixCanvas"></canvas>
+<div class="game-container">
+    <h1>🐍 MATRIX PYTHON TV</h1>
+    <div id="startMenu">
+        <div class="menu-buttons">
+            <button data-mode="facil">🟢 FÁCIL</button>
+            <button data-mode="medio">🟡 MÉDIO</button>
+            <button data-mode="dificil">🔴 DIFÍCIL</button>
+        </div>
+        <div style="text-align:center;"><button id="loadSaveBtn">📀 CARREGAR SAVE</button></div>
+    </div>
+    <div id="hud" class="hidden">
+        <div id="status">⚡ XP: 0 | MODO: FÁCIL | FASE 1/8</div>
+        <div id="question"></div>
+        <div id="answers" class="answers-grid"></div>
+        <button id="resetGameBtn" class="reset-btn">🔄 REINICIAR JORNADA</button>
+    </div>
+    <div id="final" class="hidden">
+        <div id="tvContainer" class="tv-terminal"></div>
+        <button id="hardResetBtn" class="reset-btn">🔁 NOVO JOGO</button>
+    </div>
+    <footer>⚡ BOSS REAGE NOS CANTOS DA MATRIX ⚡</footer>
+</div>
+
+<script>
+    // ---------- MATRIX RAIN (otimizada) ----------
+    const canvas = document.getElementById('matrixCanvas');
+    let ctx = canvas.getContext('2d');
+    let drops = [], cols = 0;
+    const symbols = "01PYTHON{}MATRIX".split('');
+    
+    function resizeMatrix(){
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+        cols = Math.floor(canvas.width / 22);
+        drops = Array(cols).fill().map(() => Math.random() * canvas.height / 22);
+    }
+    function drawMatrix(){
+        if(!ctx) return;
+        ctx.fillStyle = "rgba(0,0,0,0.07)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = "#0f8a0f";
+        ctx.font = "18px monospace";
+        for(let i=0;i<cols;i++){
+            const ch = symbols[Math.floor(Math.random()*symbols.length)];
+            ctx.fillText(ch, i*22, drops[i]*22);
+            if(drops[i]*22 > canvas.height && Math.random()>0.98) drops[i]=0;
+            drops[i] += 0.65;
+        }
+        requestAnimationFrame(drawMatrix);
+    }
+    window.addEventListener('resize', ()=>{ resizeMatrix(); });
+    resizeMatrix();
+    drawMatrix();
+    
+    // ---------- DADOS DO JOGO ----------
+    const perguntas = [
+        {q:"Comando para mostrar texto?", a:["print()","echo()","show()"], c:"print()"},
+        {q:"Estrutura para lista?", a:["[]","{}","()"], c:"[]"},
+        {q:"Palavra chave para função?", a:["def","function","define"], c:"def"},
+        {q:"Loop para iterar sequência?", a:["for","while","loop"], c:"for"},
+        {q:"Operador de resto?", a:["%","/","//"], c:"%"},
+        {q:"Criar dicionário vazio?", a:["{}","dict()","[]"], c:"{}"},
+        {q:"Adicionar item ao final da lista?", a:["append()","push()","add()"], c:"append()"},
+        {q:"Biblioteca análise de dados?", a:["pandas","numpy","matplotlib"], c:"pandas"}
+    ];
+    const ataquesBoss = [
+        {q:"Complete: '___ x in range(5):'", c:"for"},
+        {q:"Comando condicional em Python", c:"if"},
+        {q:"Criar função 'start'", c:"def start():"},
+        {q:"Palavra para importar módulos", c:"import"},
+        {q:"Tipo imutável?", c:"tupla"},
+        {q:"Remove último item da lista", c:"pop()"},
+        {q:"Biblioteca regex", c:"re"}
+    ];
+    
+    // Estado
+    let modo = 'facil', xp = 0, fase = 0;
+    let emBatalha = false, formaBoss = 1, hpBoss = 100, hpMax = 100;
+    let perguntaAtualBoss = null;
+    let portalLiberado = false;
+    
+    // Elementos DOM
+    const startDiv = document.getElementById('startMenu');
+    const hudDiv = document.getElementById('hud');
+    const finalDiv = document.getElementById('final');
+    const tvContainer = document.getElementById('tvContainer');
+    const statusSpan = document.getElementById('status');
+    const questionDiv = document.getElementById('question');
+    const answersDiv = document.getElementById('answers');
+    
+    // ---------- FUNÇÃO DE FALA NOS CANTOS ----------
+    function bossFala(msg, isErro=false){
+        const corners = [
+            {top:'15px', left:'15px', right:'auto', bottom:'auto'},
+            {top:'15px', right:'15px', left:'auto', bottom:'auto'},
+            {bottom:'15px', left:'15px', top:'auto', right:'auto'},
+            {bottom:'15px', right:'15px', top:'auto', left:'auto'}
+        ];
+        const corner = corners[Math.floor(Math.random()*4)];
+        const div = document.createElement('div');
+        div.className = 'boss-bubble';
+        div.innerText = `💀 ${msg} 💀`;
+        div.style.border = `2px solid ${isErro ? '#f33' : '#fa4'}`;
+        div.style.color = isErro ? '#f77' : '#afa';
+        Object.assign(div.style, corner);
+        document.body.appendChild(div);
+        setTimeout(()=>{ div.style.opacity='0'; div.style.transition='0.3s'; setTimeout(()=>div.remove(),400); },2200);
+    }
+    
+    // ---------- SALVAR / CARREGAR ----------
+    function salvarJogo(){
+        const save = emBatalha ? {batalha:true, modo, xp, forma:formaBoss, hp:hpBoss} : {modo, xp, fase};
+        localStorage.setItem('matrixSave', JSON.stringify(save));
+    }
+    function carregarSave(){
+        const raw = localStorage.getItem('matrixSave');
+        if(!raw){ bossFala("Nenhum save encontrado!", true); return; }
+        try{
+            const data = JSON.parse(raw);
+            if(data.batalha){
+                modo = data.modo || 'facil';
+                xp = data.xp || 0;
+                emBatalha = true;
+                formaBoss = data.forma || 1;
+                hpBoss = data.hp || (formaBoss===1?100:150);
+                hpMax = formaBoss===1?100:150;
+                startDiv.classList.add('hidden');
+                hudDiv.classList.add('hidden');
+                finalDiv.classList.remove('hidden');
+                renderizarBoss();
+                bossFala("Batalha retomada! Enfrente o guardião.");
+            } else {
+                modo = data.modo || 'facil';
+                xp = data.xp || 0;
+                fase = data.fase || 0;
+                emBatalha = false;
+                startDiv.classList.add('hidden');
+                hudDiv.classList.remove('hidden');
+                finalDiv.classList.add('hidden');
+                atualizarHUD();
+                renderizarPergunta();
+                bossFala("Save carregado. Continue sua missão.");
+            }
+            salvarJogo();
+        }catch(e){ bossFala("Save corrompido!", true); }
+    }
+    
+    // ---------- LÓGICA PRINCIPAL (QUIZ) ----------
+    function atualizarHUD(){
+        statusSpan.innerHTML = `✨ XP: ${xp} | MODO: ${modo.toUpperCase()} | FASE ${fase+1}/${perguntas.length}`;
+    }
+    function renderizarPergunta(){
+        if(fase >= perguntas.length){
+            iniciarBatalha();
+            return;
+        }
+        const p = perguntas[fase];
+        questionDiv.innerHTML = `❓ ${p.q}`;
+        let alternativas = [...p.a];
+        for(let i=alternativas.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [alternativas[i],alternativas[j]]=[alternativas[j],alternativas[i]]; }
+        answersDiv.innerHTML = '';
+        alternativas.forEach(alt => {
+            const btn = document.createElement('button');
+            btn.textContent = alt;
+            btn.onclick = () => {
+                if(alt === p.c){
+                    let ganho = modo==='facil'?10 : (modo==='medio'?15:25);
+                    xp += ganho;
+                    fase++;
+                    atualizarHUD();
+                    salvarJogo();
+                    renderizarPergunta();
+                    bossFala(`✅ ACERTOU! +${ganho} XP`);
+                } else {
+                    bossFala(`❌ ERRO! Era: ${p.c}`, true);
+                }
+            };
+            answersDiv.appendChild(btn);
+        });
+    }
+    
+    function iniciarBatalha(){
+        emBatalha = true;
+        formaBoss = 1;
+        hpBoss = 100;
+        hpMax = 100;
+        portalLiberado = false;
+        hudDiv.classList.add('hidden');
+        finalDiv.classList.remove('hidden');
+        renderizarBoss();
+        bossFala("⚠️ EU SOU O GUARDIÃO DA MATRIX! RESPONDA PARA ME FERIR!");
+    }
+    
+    // ---------- INTERFACE DO BOSS (sem prompt, com input) ----------
+    function renderizarBoss(){
+        const nome = formaBoss===1 ? "PYTHON SHADOW" : "🔻 PYTHON VOID 🔻";
+        const percent = (hpBoss/hpMax)*100;
+        tvContainer.innerHTML = `
+            <div class="boss-name">${nome}</div>
+            <div class="hp-bar"><div class="hp-fill" style="width:${percent}%; background:${formaBoss===1?'#f50':'#c3f'};"></div></div>
+            <div>❤️ ${hpBoss} / ${hpMax}</div>
+            <div class="boss-question" id="bossQ">🔮 PREPARE-SE...</div>
+            <div class="boss-input">
+                <input type="text" id="bossAns" placeholder="digite sua resposta..." autocomplete="off">
+                <button id="bossAtkBtn">⚡ ATACAR</button>
+            </div>
+        `;
+        proximaPerguntaBoss();
+        const input = document.getElementById('bossAns');
+        const btn = document.getElementById('bossAtkBtn');
+        if(input){
+            input.focus();
+            input.onkeypress = (e) => { if(e.key==='Enter') processarAtaque(); };
+        }
+        if(btn) btn.onclick = processarAtaque;
+    }
+    
+    function proximaPerguntaBoss(){
+        const idx = Math.floor(Math.random() * ataquesBoss.length);
+        perguntaAtualBoss = {...ataquesBoss[idx]};
+        const qEl = document.getElementById('bossQ');
+        if(qEl) qEl.innerHTML = `💥 ${perguntaAtualBoss.q} 💥`;
+    }
+    
+    function processarAtaque(){
+        if(!emBatalha || portalLiberado) return;
+        const input = document.getElementById('bossAns');
+        const resposta = input?.value.trim().toLowerCase() || "";
+        const correta = perguntaAtualBoss.c.toLowerCase();
+        if(resposta === correta){
+            let dano = modo==='facil'?28 : (modo==='medio'?22 : 18);
+            hpBoss = Math.max(0, hpBoss - dano);
+            bossFala(`🔥 ATAQUE EFETIVO! -${dano} de dano!`);
+            const fill = document.querySelector('.hp-fill');
+            if(fill) fill.style.width = `${(hpBoss/hpMax)*100}%`;
+            const hpDiv = tvContainer.querySelector('div:nth-child(3)');
+            if(hpDiv) hpDiv.innerHTML = `❤️ ${hpBoss} / ${hpMax}`;
+            if(hpBoss <= 0){
+                if(formaBoss === 1){
+                    formaBoss = 2;
+                    hpBoss = 150;
+                    hpMax = 150;
+                    bossFala("💢 MINHA VERDADEIRA FORMA! VOID ETERNO!");
+                    renderizarBoss();
+                    salvarJogo();
+                } else {
+                    finalizarBatalha();
+                }
+                return;
+            }
+            proximaPerguntaBoss();
+            if(input) input.value = '';
+            if(input) input.focus();
+            salvarJogo();
+        } else {
+            bossFala(`❌ FALHA! Resposta correta: "${perguntaAtualBoss.c}"`, true);
+            proximaPerguntaBoss();
+            if(input) input.value = '';
+            if(input) input.focus();
+            // efeito de tremor
+            tvContainer.style.transform = 'translateX(3px)';
+            setTimeout(()=>{ if(tvContainer) tvContainer.style.transform = ''; }, 100);
+        }
+    }
+    
+    function finalizarBatalha(){
+        emBatalha = false;
+        portalLiberado = true;
+        tvContainer.innerHTML = `
+            <div class="portal-effect">🌀🌀🌀</div>
+            <h2 style="color:cyan;">PORTAL DA MATRIX</h2>
+            <p>Você transcendeu o código!</p>
+            <button id="portalBtn" style="background:#0f0;color:#000;">🌟 MUNDO SECRETO 🌟</button>
+        `;
+        const btnPortal = document.getElementById('portalBtn');
+        if(btnPortal) btnPortal.onclick = () => {
+            document.body.style.animation = 'glitchFlash 0.2s 3';
+            setTimeout(()=>{
+                document.body.innerHTML = `
+                    <div style="background:#000;color:#ffcc00;font-family:monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;text-align:center;">
+                        <h1 style="font-size:3rem;">🌌 REALIDADE OCULTA 🌌</h1>
+                        <p>Você acessou o código-fonte da Matrix Python.</p>
+                        <pre style="background:#001;padding:20px;border-radius:30px;">print("Bem-vindo, Escolhido!")</pre>
+                        <button id="restartBtn" style="margin-top:30px;">🔁 REINICIAR CICLO</button>
+                    </div>
+                `;
+                document.getElementById('restartBtn').onclick = () => location.reload();
+            }, 150);
+        };
+        bossFala("⚡ PARABÉNS! Você quebrou o sistema.");
+        salvarJogo();
+    }
+    
+    // ---------- INICIAR JOGO NORMAL ----------
+    function iniciarJogo(modoSelecionado){
+        modo = modoSelecionado;
+        xp = 0;
+        fase = 0;
+        emBatalha = false;
+        startDiv.classList.add('hidden');
+        hudDiv.classList.remove('hidden');
+        finalDiv.classList.add('hidden');
+        atualizarHUD();
+        renderizarPergunta();
+        salvarJogo();
+        bossFala(`🔮 Modo ${modo.toUpperCase()} ativado. Enfrente os enigmas!`);
+    }
+    
+    // ---------- RESETS ----------
+    function resetarProgresso(){
+        if(confirm("Zerar progresso atual?")){
+            localStorage.removeItem('matrixSave');
+            location.reload();
+        }
+    }
+    function resetarJornada(){
+        if(emBatalha) resetarProgresso();
+        else {
+            fase = 0;
+            xp = 0;
+            atualizarHUD();
+            renderizarPergunta();
+            salvarJogo();
+            bossFala("Progresso reiniciado!");
+        }
+    }
+    
+    // ---------- EVENTOS ----------
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.addEventListener('click', (e) => iniciarJogo(e.target.dataset.mode));
+    });
+    document.getElementById('loadSaveBtn')?.addEventListener('click', carregarSave);
+    document.getElementById('resetGameBtn')?.addEventListener('click', resetarJornada);
+    document.getElementById('hardResetBtn')?.addEventListener('click', resetarProgresso);
+    
+    // Verifica save ao carregar
+    if(localStorage.getItem('matrixSave')) bossFala("📀 Save detectado! Clique em 'CARREGAR SAVE'.", false);
+</script>
+</body>
+</html>
+```
